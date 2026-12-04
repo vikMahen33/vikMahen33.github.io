@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <title>Vikram</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,9 +18,11 @@
   --mint:#CFEADD; --peach:#F6D9C8; --lilac:#DEDCF4; --sky:#D3E4F1; --sand:#E9E2D6;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#D7DCDB}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#D7DCDB;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;display:grid;place-items:center}
+#dbg{position:fixed;left:8px;bottom:6px;font:12px system-ui;color:#66707A;z-index:9}
 body{font-family:"Geist",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+#stage{position:relative;flex:none;width:1920px;height:1080px;transform-origin:50% 50%;overflow:hidden;
   background:
     radial-gradient(900px 760px at 380px 520px, rgba(255,255,255,.95), rgba(255,255,255,0) 70%),
     radial-gradient(700px 520px at 1720px 140px, rgba(207,234,221,.85), rgba(207,234,221,0) 70%),
@@ -153,6 +155,7 @@ body{font-family:"Geist",system-ui,-apple-system,sans-serif;color:var(--ink);-we
 </style>
 </head>
 <body>
+<div id="dbg"></div>
 <div id="stage">
   <div id="hello"><div class="g1" id="g1">Good morning,</div><div class="g2">Vikram.</div><div class="g3" id="g3"></div></div>
   <div id="figure"></div>
@@ -181,9 +184,23 @@ let KEY = (new URLSearchParams(location.hash.slice(1)).get("k")) || store.get("w
 if (KEY) store.set("wallkey", KEY); else document.body.classList.add("no-key");
 
 // ---------- scale to any screen ----------
-function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); const st = $("stage");
-  st.style.transform = `scale(${s})`; st.style.left = (innerWidth - 1920 * s) / 2 + "px"; st.style.top = (innerHeight - 1080 * s) / 2 + "px"; }
-addEventListener("resize", fit); fit();
+// CSS zoom shrinks the layout box itself, so TV browsers can't widen the page past the screen.
+// #z=90 shrinks it to 90% (for screens that crop the edges); #debug shows what the browser reports.
+const HP = new URLSearchParams(location.hash.slice(1));
+if (HP.get("z")) store.set("wallz", HP.get("z"));
+const Z = clamp(+(HP.get("z") || store.get("wallz") || 100), 50, 120) / 100;
+const USE_ZOOM = !!(window.CSS && CSS.supports && CSS.supports("zoom", "0.5"));
+function fit() {
+  const vv = window.visualViewport, de = document.documentElement;
+  const w = Math.min((vv && vv.width) || innerWidth, innerWidth || 1e9, de.clientWidth || 1e9);
+  const h = Math.min((vv && vv.height) || innerHeight, innerHeight || 1e9, de.clientHeight || 1e9);
+  if (!w || !h || w > 1e8) return;
+  const s = Math.min(w / 1920, h / 1080) * Z, st = $("stage");
+  if (USE_ZOOM) { st.style.zoom = s; st.style.transform = ""; } else { st.style.transform = `scale(${s})`; }
+  if (HP.has("debug")) $("dbg").textContent = `${Math.round(w)} x ${Math.round(h)} px, pixel ratio ${devicePixelRatio}, scale ${s.toFixed(3)}, ${USE_ZOOM ? "zoom" : "transform"}`;
+}
+addEventListener("resize", fit); if (window.visualViewport) visualViewport.addEventListener("resize", fit);
+fit(); setTimeout(fit, 400); setTimeout(fit, 2000); setInterval(fit, 60000);
 
 // ---------- time (Pacific) ----------
 const TZ = "America/Los_Angeles";
