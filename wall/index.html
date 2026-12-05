@@ -64,7 +64,7 @@ body{font-family:"Geist",system-ui,-apple-system,sans-serif;color:var(--ink);-we
 #figure img{position:absolute;left:150px;top:0;width:400px;height:560px;object-fit:cover;object-position:50% 20%;
   -webkit-mask-image:radial-gradient(ellipse 62% 70% at 50% 42%, #000 52%, transparent 100%);
           mask-image:radial-gradient(ellipse 62% 70% at 50% 42%, #000 52%, transparent 100%);
-  filter:grayscale(.2) contrast(1.05) brightness(1.04) saturate(.9)}
+  filter:contrast(1.03) saturate(.95)}
 #figure .pod{position:absolute;left:200px;top:10px;width:300px;height:530px;border-radius:150px;
   background:linear-gradient(170deg, rgba(255,255,255,.75), rgba(255,255,255,.25));
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
@@ -364,7 +364,7 @@ function render() {
     const f = st ? Math.floor(st / per) : 0, part = st ? (st / per) % 1 : 0;
     cells.push(cell("sky", I.steps, "Steps", `<span class="num">${st ? fmt(st) : "–"}</span><span class="unit">of ${fmt(tS)}</span>`,
       barTicks({ n, filled: Math.min(f, n), partial: part, w: 316, h: 50 }),
-      !st ? "Steps sync when you close Hevy or Duet." : st >= tS ? `<span class="ok">Closed. ${fmt(st - tS)} over.</span>`
+      !st ? "Steps come from WHOOP every 30 minutes. Wear it and they fill in." : st >= tS ? `<span class="ok">Closed. ${fmt(st - tS)} over.</span>`
         : `<span class="gap">${fmt(tS - st)} to go,</span> about ${Math.round((tS - st) / 110)} minutes of walking.`,
       st && st >= tS ? "done" : null));
   }
@@ -507,19 +507,19 @@ function renderFigure(day) {
     : `<div class="pod"><svg viewBox="0 0 300 530" preserveAspectRatio="none">${Array.from({ length: 9 }, (_, i) => `<ellipse cx="150" cy="${200 - i * 6}" rx="${40 + i * 15}" ry="${70 + i * 22}" fill="none" stroke="rgba(26,29,32,${(.10 - i * .008).toFixed(3)})"/>`).join("")}</svg>
        <p><b>Your side profile</b>Run the Check-in shortcut with your Day 0 photos and you appear here, updated every Sunday.</p></div>`;
   // pins: [x, y] in figure box; callouts left/right
-  const P = { heart: [350, 74], strength: [446, 236], waist: [350, 478] };
+  const P = { heart: [446, 468], strength: [300, 418], waist: [372, 540] };
   $("figure").innerHTML = `<div class="glow"></div>${body}
     <svg id="leaders" width="680" height="560">
-      <path d="M${P.heart[0]} ${P.heart[1]} L250 66 H210" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
-      <path d="M${P.strength[0]} ${P.strength[1]} L470 236 H500" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
-      <path d="M${P.waist[0]} ${P.waist[1]} L250 430 H210" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
+      <path d="M${P.heart[0]} ${P.heart[1]} L490 366 H506" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
+      <path d="M${P.strength[0]} ${P.strength[1]} L250 286 H210" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
+      <path d="M${P.waist[0]} ${P.waist[1]} L250 476 H210" fill="none" stroke="rgba(26,29,32,.35)" stroke-width="1"/>
     </svg>
     <div class="pin" style="left:${P.heart[0]}px;top:${P.heart[1]}px"></div>
     <div class="pin gap" style="left:${P.strength[0]}px;top:${P.strength[1]}px"></div>
     <div class="pin gap" style="left:${P.waist[0]}px;top:${P.waist[1]}px"></div>
-    <div class="co" style="left:20px;top:32px"><div class="t">Heart</div>${heart}</div>
-    <div class="co" style="left:508px;top:200px"><div class="t">Strength</div>${strength}</div>
-    <div class="co" style="left:20px;top:396px"><div class="t">Waist</div>${waist}</div>`;
+    <div class="co" style="left:512px;top:330px"><div class="t">Heart</div>${heart}</div>
+    <div class="co" style="left:20px;top:250px"><div class="t">Strength</div>${strength}</div>
+    <div class="co" style="left:20px;top:440px"><div class="t">Waist</div>${waist}</div>`;
 }
 
 function renderTimeline(day, gym, m) {
